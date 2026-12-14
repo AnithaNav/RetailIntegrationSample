@@ -1,0 +1,42 @@
+//Json Paylod convert into String & hold in Stringvar - from string covert to Wrapperobject formatusing Json,Deserailize(stringjsonbody)-After this Salesforce maps the JSON properties to matching wrapper fields(not SOBject yet)
+//now Create the Acc(aysobj) in memory using new and assigne the Wrapper instave seperately into Standard Object field .
+
+//CustomerWrapper.cls
+public class CustomerWrapper {
+
+    public String customerName;
+    public String phone;
+    public String email;
+
+    public Integer loyaltyPoints;
+    public String membershipType;
+    public Decimal purchaseAmount;
+}
+//How do we use this Wrapper Class in Apex Integration External systemuse customREST APi to create record in SF
+//MT Create RestRequest Object and assign RestContext.request(put Json payload into RR object)
+@RestResource(urlMapping='/customerService/*')
+global with sharing class CustomerService {
+
+    @HttpPost
+    global static String createCustomer() {
+
+        RestRequest req = RestContext.request;//Create RestRequest Object and assign RestContext.request(put Json payload into RR object)
+
+        String jsonBody = req.requestBody.toString();
+
+        CustomerWrapper customer =
+            (CustomerWrapper) JSON.deserialize(
+                jsonBody,
+                CustomerWrapper.class
+            );//JSON.deserialize() reads the JSON.and Salesforce maps the JSON properties to matching wrapper fields.we hahe CustomerWrapper Object(notAccount object yet)
+// time to map wc Object to Std Account object 
+        Account acc = new Account();
+        acc.Name = customer.customerName;
+        acc.Phone = customer.phone;
+
+        insert acc;
+
+        return 'Customer created successfully';
+
+    }
+}
