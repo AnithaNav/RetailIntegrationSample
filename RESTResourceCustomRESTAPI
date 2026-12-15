@@ -3,7 +3,7 @@
 
 //CustomerWrapper.cls
 public class CustomerWrapper {
-
+//diff types of field
     public String customerName;
     public String phone;
     public String email;
@@ -12,8 +12,10 @@ public class CustomerWrapper {
     public String membershipType;
     public Decimal purchaseAmount;
 }
-//How do we use this Wrapper Class in Apex Integration External systemuse customREST APi to create record in SF
-//MT Create RestRequest Object and assign RestContext.request(put Json payload into RR object)
+//this Wrapper Class in Apex Integration. External system JSOnPayload is converted into string Payload,this String Payload given to JSON.Deserailise method with
+//WC DT to convert in WC Object .Now use this WCobject field to map with Standard 
+//
+//MT:RR=RC Create RestRequest Object and assign RestContext.request(put Json payload into RR object)
 @RestResource(urlMapping='/customerService/*')
 global with sharing class CustomerService {
 
@@ -28,7 +30,7 @@ global with sharing class CustomerService {
             (CustomerWrapper) JSON.deserialize(
                 jsonBody,
                 CustomerWrapper.class
-            );//JSON.deserialize() reads the JSON.and Salesforce maps the JSON properties to matching wrapper fields.we hahe CustomerWrapper Object(notAccount object yet)
+            );//JSON.deserialize() reads the JSON in String format and Salesforce maps the JSON properties to matching wrapper fields.we have CustomerWrapper Object(notAccount object yet)
 // time to map wc Object to Std Account object 
         Account acc = new Account();
         acc.Name = customer.customerName;
